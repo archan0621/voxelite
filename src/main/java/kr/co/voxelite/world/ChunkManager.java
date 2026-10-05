@@ -377,9 +377,8 @@ public class ChunkManager {
 
     private Set<Integer> collectOccupiedRenderSections(Chunk chunk) {
         Set<Integer> sections = new HashSet<>();
-        for (Chunk.BlockData block : chunk.getBlocks()) {
-            int sectionY = Chunk.getRenderSectionIndex(block.pos.y());
-            if (Chunk.isValidRenderSectionIndex(sectionY)) {
+        for (int sectionY = 0; sectionY < Chunk.getRenderSectionCount(); sectionY++) {
+            if (chunk.hasBlocksInRenderSection(sectionY)) {
                 sections.add(sectionY);
             }
         }

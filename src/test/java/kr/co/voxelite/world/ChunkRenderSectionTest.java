@@ -5,9 +5,35 @@ import com.badlogic.gdx.math.collision.BoundingBox;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ChunkRenderSectionTest {
+
+    @Test
+    void sectionOccupancyTracksReplacementAndLastRemoval() {
+        Chunk chunk = new Chunk(new ChunkCoord(0, 0));
+        chunk.addBlockLocal(0, 15, 0, 1);
+        chunk.addBlockLocal(0, 15, 0, 2);
+        chunk.addBlockLocal(1, 16, 0, 1);
+        chunk.addBlockLocal(2, 16, 0, 1);
+        chunk.addBlockLocal(0, -1, 0, 1);
+        chunk.addBlockLocal(0, 256, 0, 1);
+        assertTrue(chunk.hasBlocksInRenderSection(0));
+        assertTrue(chunk.hasBlocksInRenderSection(1));
+        assertFalse(chunk.hasBlocksInRenderSection(-1));
+        assertFalse(chunk.hasBlocksInRenderSection(16));
+        chunk.removeBlock(0, 15, 0);
+        assertFalse(chunk.hasBlocksInRenderSection(0));
+        chunk.removeBlock(1, 16, 0);
+        assertTrue(chunk.hasBlocksInRenderSection(1));
+        chunk.removeBlock(2, 16, 0);
+        chunk.removeBlock(2, 16, 0);
+        assertFalse(chunk.hasBlocksInRenderSection(1));
+        chunk.addBlockLocal(2, 16, 0, 1);
+        assertTrue(chunk.hasBlocksInRenderSection(1));
+    }
 
     @Test
     void getRenderSectionIndex_ShouldGroupHeightsIntoSixteenBlockBands() {

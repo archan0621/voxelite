@@ -22,6 +22,7 @@ public class Chunk {
 
     private final ChunkCoord coord;
     private final Map<BlockPos, BlockData> blocks;
+    private final int[] renderSectionBlockCounts = new int[RENDER_SECTION_COUNT];
     private ChunkState state = ChunkState.EMPTY;
     private boolean modified = false;
     private final BoundingBox bounds;
@@ -97,7 +98,12 @@ public class Chunk {
     public void addBlockLocal(int localX, float worldY, int localZ, int blockType) {
         int blockY = (int) Math.floor(worldY);
         BlockPos pos = new BlockPos(localX, blockY, localZ);
-        blocks.put(pos, new BlockData(pos, blockType));
+        if (blocks.put(pos, new BlockData(pos, blockType)) == null) {
+            int sectionY = getRenderSectionIndex(blockY);
+            if (isValidRenderSectionIndex(sectionY)) {
+                renderSectionBlockCounts[sectionY]++;
+            }
+        }
     }
 
     public BlockData getBlock(int localX, float worldY, int localZ) {
@@ -111,6 +117,10 @@ public class Chunk {
         BlockPos pos = new BlockPos(localX, blockY, localZ);
         boolean removed = blocks.remove(pos) != null;
         if (removed) {
+            int sectionY = getRenderSectionIndex(blockY);
+            if (isValidRenderSectionIndex(sectionY)) {
+                renderSectionBlockCounts[sectionY]--;
+            }
             modified = true;
         }
         return removed;
@@ -130,6 +140,10 @@ public class Chunk {
 
     public Collection<BlockData> getBlocks() {
         return blocks.values();
+    }
+
+    public boolean hasBlocksInRenderSection(int sectionY) {
+        return isValidRenderSectionIndex(sectionY) && renderSectionBlockCounts[sectionY] > 0;
     }
 
     public Collection<BlockPos> getBlockPosSnapshot() {
