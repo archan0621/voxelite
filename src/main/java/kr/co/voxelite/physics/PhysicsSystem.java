@@ -1,6 +1,7 @@
 package kr.co.voxelite.physics;
 
 import com.badlogic.gdx.math.Vector3;
+import kr.co.voxelite.entity.Entity;
 import kr.co.voxelite.entity.Player;
 import kr.co.voxelite.world.World;
 
@@ -20,13 +21,13 @@ public class PhysicsSystem {
     // Fixed Timestep
     private static final float FIXED_TIMESTEP = 1f / 60f; // 60Hz physics update
     private static final float MAX_FRAME_TIME = 0.25f; // Maximum frame time (prevents spiral of death)
-    private float accumulator = 0f;
     private final AABB scratchBlockAABB = new AABB(new Vector3(), BLOCK_HALF_SIZE);
     
     public PhysicsSystem(World world) {
         this.world = world;
     }
-    
+
+
     /**
      * Invalidates cache when blocks change (will be updated in next physics step)
      */
@@ -35,140 +36,141 @@ public class PhysicsSystem {
     }
     
     /**
-     * Updates player physics with Fixed Timestep
+     * Updates entity physics with Fixed Timestep
      */
     public void update(Player player, float delta) {
+        update((Entity) player, delta);
+    }
+
+    public void update(Entity entity, float delta) {
         // Prevent spiral of death
         if (delta > MAX_FRAME_TIME) {
             delta = MAX_FRAME_TIME;
         }
         
-        accumulator += delta;
-        
-        // Physics simulation with fixed timestep
-        while (accumulator >= FIXED_TIMESTEP) {
-            stepPhysics(player, FIXED_TIMESTEP);
-            accumulator -= FIXED_TIMESTEP;
+        float remaining = entity.getRemainingPhysicsTime() + delta;
+        while (remaining >= FIXED_TIMESTEP) {
+            stepPhysics(entity, FIXED_TIMESTEP);
+            remaining -= FIXED_TIMESTEP;
         }
-        
-        // Remaining time carries over to next frame
+        entity.setRemainingPhysicsTime(remaining);
     }
     
     /**
      * Single physics step with fixed timestep
      */
-    private void stepPhysics(Player player, float dt) {
-        applyGravity(player, dt);
+    private void stepPhysics(Entity entity, float dt) {
+        applyGravity(entity, dt);
         
-        float dx = player.getVelocity().x * dt;
-        float dy = player.getVelocity().y * dt;
-        float dz = player.getVelocity().z * dt;
+        float dx = entity.getVelocity().x * dt;
+        float dy = entity.getVelocity().y * dt;
+        float dz = entity.getVelocity().z * dt;
         
-        moveAndCollide(player, dx, dy, dz);
+        moveAndCollide(entity, dx, dy, dz);
     }
     
     /**
      * Applies gravity and clamps to terminal velocity.
      * Skips gravity in fly mode.
      */
-    private void applyGravity(Player player, float delta) {
+    private void applyGravity(Entity entity, float delta) {
         // Extension point: gravity can be disabled by subclasses (e.g., fly mode, creative mode)
-        if (!player.isGravityEnabled()) {
+        if (!entity.isGravityEnabled()) {
             return;
         }
         
-        if (!player.isOnGround()) {
-            player.getVelocity().y += Player.GRAVITY * delta;
+        if (!entity.isOnGround()) {
+            entity.getVelocity().y += Entity.GRAVITY * delta;
             
-            if (player.getVelocity().y < Player.TERMINAL_VELOCITY) {
-                player.getVelocity().y = Player.TERMINAL_VELOCITY;
+            if (entity.getVelocity().y < Entity.TERMINAL_VELOCITY) {
+                entity.getVelocity().y = Entity.TERMINAL_VELOCITY;
             }
         }
     }
     
     /**
-     * Moves player per-axis (Y → X → Z) and resolves collisions.
+     * Moves entity per-axis (Y → X → Z) and resolves collisions.
      *
      * Core principles:
      * 1. After each axis movement, position → AABB synchronization is mandatory
      * 2. Each axis is processed independently
      * 3. onGround is managed only during Y-axis processing (no rechecking after X/Z movement)
      */
-    private void moveAndCollide(Player player, float dx, float dy, float dz) {
+    private void moveAndCollide(Entity entity, float dx, float dy, float dz) {
         // Use a copy of current position (prevents direct modification of internal reference)
-        Vector3 currentPos = new Vector3(player.getPosition());
+        Vector3 currentPos = new Vector3(entity.getPosition());
 
         // === Y-axis movement and collision resolution ===
         if (dy != 0) {
             currentPos.y += dy;
-            player.setPosition(currentPos);  // AABB synchronized
+            entity.setPosition(currentPos);  // AABB synchronized
 
-            AABB aabb = player.getAABB();    // Get synchronized AABB
+            AABB aabb = entity.getAABB();    // Get synchronized AABB
             if (checkCollisionY(aabb)) {     // Check only Y-axis collision
                 if (dy > 0) {
                     // Ceiling collision
                     float ceilingY = findCeilingY(aabb);
-                    currentPos.y = ceilingY - Player.HEIGHT;
-                    player.setOnGround(false);  // Explicitly set to airborne on ceiling collision
+                    currentPos.y = ceilingY - 2f * aabb.getHalfHeight();
+                    entity.setOnGround(false);  // Explicitly set to airborne on ceiling collision
                 } else {
                     // Floor collision (landing)
                     float floorY = findFloorY(aabb);
                     currentPos.y = floorY;
-                    player.setOnGround(true);   // Only Y-axis downward collision is considered landing
+                    entity.setOnGround(true);   // Only Y-axis downward collision is considered landing
                 }
-                player.setPosition(currentPos);  // Re-synchronize AABB with corrected position
-                player.getVelocity().y = 0;
+                entity.setPosition(currentPos);  // Re-synchronize AABB with corrected position
+                entity.getVelocity().y = 0;
             } else if (dy < 0) {
                 // Y-axis descent with no collision → airborne state
-                player.setOnGround(false);
+                entity.setOnGround(false);
             }
             // If dy > 0 and no collision, no change to onGround (ascending)
         }
         
         // === Cliff edge detection (immediately after Y-axis processing, before X/Z movement) ===
         // Check only when on ground: detects when walking off a cliff
-        if (player.isOnGround() && dy == 0) {
+        if (entity.isOnGround() && dy == 0) {
             // Check if there's ground at current position
-            if (!hasGroundDirectlyBelow(player)) {
-                player.setOnGround(false);
+            if (!hasGroundDirectlyBelow(entity)) {
+                entity.setOnGround(false);
             }
         }
 
         // === X-axis movement and collision resolution ===
         if (dx != 0) {
             currentPos.x += dx;
-            player.setPosition(currentPos);  // AABB synchronized
+            entity.setPosition(currentPos);  // AABB synchronized
 
-            AABB aabb = player.getAABB();    // Get synchronized AABB
+            AABB aabb = entity.getAABB();    // Get synchronized AABB
             if (checkCollisionX(aabb)) {     // Check only X-axis collision
                 if (dx > 0) {
                     float wallX = findWallXPositive(aabb);
-                    currentPos.x = wallX - Player.WIDTH / 2f - COLLISION_MARGIN;
+                    currentPos.x = wallX - aabb.getHalfWidth() - COLLISION_MARGIN;
                 } else {
                     float wallX = findWallXNegative(aabb);
-                    currentPos.x = wallX + Player.WIDTH / 2f + COLLISION_MARGIN;
+                    currentPos.x = wallX + aabb.getHalfWidth() + COLLISION_MARGIN;
                 }
-                player.setPosition(currentPos);  // Re-synchronize AABB with corrected position
-                player.getVelocity().x = 0;
+                entity.setPosition(currentPos);  // Re-synchronize AABB with corrected position
+                entity.getVelocity().x = 0;
             }
         }
 
         // === Z-axis movement and collision resolution ===
         if (dz != 0) {
             currentPos.z += dz;
-            player.setPosition(currentPos);  // AABB synchronized
+            entity.setPosition(currentPos);  // AABB synchronized
 
-            AABB aabb = player.getAABB();    // Get synchronized AABB
+            AABB aabb = entity.getAABB();    // Get synchronized AABB
             if (checkCollisionZ(aabb)) {     // Check only Z-axis collision
                 if (dz > 0) {
                     float wallZ = findWallZPositive(aabb);
-                    currentPos.z = wallZ - Player.WIDTH / 2f - COLLISION_MARGIN;
+                    currentPos.z = wallZ - aabb.getHalfDepth() - COLLISION_MARGIN;
                 } else {
                     float wallZ = findWallZNegative(aabb);
-                    currentPos.z = wallZ + Player.WIDTH / 2f + COLLISION_MARGIN;
+                    currentPos.z = wallZ + aabb.getHalfDepth() + COLLISION_MARGIN;
                 }
-                player.setPosition(currentPos);  // Re-synchronize AABB with corrected position
-                player.getVelocity().z = 0;
+                entity.setPosition(currentPos);  // Re-synchronize AABB with corrected position
+                entity.getVelocity().z = 0;
             }
         }
 
@@ -176,7 +178,7 @@ public class PhysicsSystem {
     }
     
     /**
-     * Checks if player AABB intersects any block (nearby chunks only)
+     * Checks if entity AABB intersects any block (nearby chunks only)
      */
     private boolean checkCollision(AABB playerAABB) {
         int minBlockX = getMinBlockCenter(playerAABB.getMin().x);
@@ -205,7 +207,7 @@ public class PhysicsSystem {
 
     /**
      * Checks only Y-axis direction collision (ignores X/Z overlap)
-     * Only checks blocks that have actual Y-axis penetration within player AABB's X/Z range
+     * Only checks blocks that have actual Y-axis penetration within entity AABB's X/Z range
      */
     private boolean checkCollisionY(AABB playerAABB) {
         int minBlockX = getMinBlockCenter(playerAABB.getMin().x);
@@ -506,17 +508,17 @@ public class PhysicsSystem {
     }
     
     /**
-     * Checks if there's ground directly below player's feet (for cliff edge detection)
+     * Checks if there's ground directly below entity's feet (for cliff edge detection)
      * 
      * Call timing: Immediately after Y-axis processing, before X/Z movement
      * Purpose: Detects when walking off a cliff
      * 
      * Important: Do not call after X/Z movement (causes false positives at block boundaries)
      */
-    private boolean hasGroundDirectlyBelow(Player player) {
-        Vector3 pos = player.getPosition();
+    private boolean hasGroundDirectlyBelow(Entity entity) {
+        Vector3 pos = entity.getPosition();
         float playerBottom = pos.y;
-        AABB playerAABB = player.getAABB();
+        AABB playerAABB = entity.getAABB();
 
         int minBlockX = getMinBlockCenter(playerAABB.getMin().x);
         int maxBlockX = getMaxBlockCenter(playerAABB.getMax().x);
@@ -534,10 +536,10 @@ public class PhysicsSystem {
 
                     float blockTop = blockY + BLOCK_HALF_SIZE;
 
-                    // 1. Y-axis gap check: Is block top directly below player's feet?
+                    // 1. Y-axis gap check: Is block top directly below entity's feet?
                     float yGap = playerBottom - blockTop;
                     if (yGap < 0 || yGap > GROUND_THRESHOLD) {
-                        continue;  // Too far or player is inside block
+                        continue;  // Too far or entity is inside block
                     }
 
                     // 2. X/Z projection area overlap check: Must overlap sufficiently to be considered ground
@@ -558,12 +560,16 @@ public class PhysicsSystem {
     }
     
     /**
-     * Attempts to make player jump if on ground.
+     * Attempts to make entity jump if on ground.
      */
     public void tryJump(Player player) {
-        if (player.isOnGround()) {
-            player.getVelocity().y = Player.JUMP_VELOCITY;
-            player.setOnGround(false);
+        tryJump((Entity) player);
+    }
+
+    public void tryJump(Entity entity) {
+        if (entity.isOnGround()) {
+            entity.getVelocity().y = Entity.JUMP_VELOCITY;
+            entity.setOnGround(false);
         }
     }
 

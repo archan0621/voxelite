@@ -1,6 +1,7 @@
 package kr.co.voxelite.physics;
 
 import com.badlogic.gdx.math.Vector3;
+import kr.co.voxelite.entity.Entity;
 import kr.co.voxelite.entity.Player;
 import kr.co.voxelite.world.BlockManager;
 import kr.co.voxelite.world.World;
@@ -72,6 +73,24 @@ class PhysicsSystemTest {
 
         assertEquals(0f, player.getVelocity().x, 0.001f);
         assertEquals(0.5f - Player.WIDTH / 2f - 0.001f, player.getPosition().x, 0.001f);
+    }
+
+    @Test
+    void eachBodyKeepsItsOwnPhysicsTimeAndWallClearance() {
+        world.addBlock(new Vector3(1, 0, 0), 0);
+        Entity wide = new Entity(new Vector3(0, 0, 0), 0.8f, 0.9f) {};
+        Entity narrow = new Entity(new Vector3(0, 0, 0), 0.4f, 0.9f) {};
+        wide.getVelocity().x = 24f;
+        narrow.getVelocity().x = 24f;
+
+        physics.update(wide, 1f / 120f);
+        physics.update(narrow, 1f / 120f);
+        assertEquals(0f, narrow.getPosition().x);
+        physics.update(wide, 1f / 120f);
+        physics.update(narrow, 1f / 120f);
+
+        assertEquals(0.099f, wide.getPosition().x, 0.0001f);
+        assertEquals(0.299f, narrow.getPosition().x, 0.0001f);
     }
 
     @Test
