@@ -27,6 +27,42 @@ public class PhysicsSystem {
         this.world = world;
     }
 
+    /** Checks a one-block cardinal step without moving the entity. */
+    public boolean canWalkOneBlock(Entity entity, int directionX, int directionZ) {
+        return canMoveOneBlock(entity, directionX, directionZ, 0f);
+    }
+
+    /** Checks both head clearance and the landing for a one-block climb. */
+    public boolean canClimbOneBlock(Entity entity, int directionX, int directionZ) {
+        if (!entity.isOnGround()) {
+            return false;
+        }
+
+        AABB body = entity.getAABB();
+        AABB lift = new AABB(new Vector3(body.getCenter()).add(0f, 0.5f, 0f),
+            body.getHalfWidth(), body.getHalfHeight() + 0.5f, body.getHalfDepth());
+        return !checkCollision(lift) && canMoveOneBlock(entity, directionX, directionZ, 1f);
+    }
+
+    private boolean canMoveOneBlock(Entity entity, int directionX, int directionZ, float rise) {
+        if (Math.abs((long) directionX) + Math.abs((long) directionZ) != 1) {
+            throw new IllegalArgumentException("Expected one cardinal direction");
+        }
+
+        AABB body = entity.getAABB();
+        Vector3 center = body.getCenter();
+        AABB swept = new AABB(new Vector3(center).add(directionX * 0.5f, rise, directionZ * 0.5f),
+            body.getHalfWidth() + Math.abs(directionX) * 0.5f,
+            body.getHalfHeight(),
+            body.getHalfDepth() + Math.abs(directionZ) * 0.5f);
+        if (checkCollision(swept)) {
+            return false;
+        }
+
+        swept.setSize(body.getHalfWidth(), body.getHalfHeight(), body.getHalfDepth());
+        swept.offset(directionX * 0.5f, 0f, directionZ * 0.5f);
+        return hasGroundDirectlyBelow(swept, entity.getPosition().y + rise);
+    }
 
     /**
      * Invalidates cache when blocks change (will be updated in next physics step)
@@ -131,7 +167,7 @@ public class PhysicsSystem {
         // Check only when on ground: detects when walking off a cliff
         if (entity.isOnGround() && dy == 0) {
             // Check if there's ground at current position
-            if (!hasGroundDirectlyBelow(entity)) {
+            if (!hasGroundDirectlyBelow(entity.getAABB(), entity.getPosition().y)) {
                 entity.setOnGround(false);
             }
         }
@@ -515,11 +551,7 @@ public class PhysicsSystem {
      * 
      * Important: Do not call after X/Z movement (causes false positives at block boundaries)
      */
-    private boolean hasGroundDirectlyBelow(Entity entity) {
-        Vector3 pos = entity.getPosition();
-        float playerBottom = pos.y;
-        AABB playerAABB = entity.getAABB();
-
+    private boolean hasGroundDirectlyBelow(AABB playerAABB, float playerBottom) {
         int minBlockX = getMinBlockCenter(playerAABB.getMin().x);
         int maxBlockX = getMaxBlockCenter(playerAABB.getMax().x);
         int minBlockY = getMinBlockCenter(playerBottom - GROUND_THRESHOLD);
