@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.math.collision.BoundingBox;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -23,7 +24,8 @@ public class Chunk {
     private final ChunkCoord coord;
     private final Map<BlockPos, BlockData> blocks;
     private final int[] renderSectionBlockCounts = new int[RENDER_SECTION_COUNT];
-    private ChunkState state = ChunkState.EMPTY;
+    private final int[][] renderSectionTypes = new int[RENDER_SECTION_COUNT][];
+    private volatile ChunkState state = ChunkState.EMPTY;
     private boolean modified = false;
     private final BoundingBox bounds;
 
@@ -46,6 +48,10 @@ public class Chunk {
     }
 
     public BoundingBox getRenderSectionBounds(int sectionY) {
+        return getRenderSectionBounds(coord, sectionY);
+    }
+
+    public static BoundingBox getRenderSectionBounds(ChunkCoord coord, int sectionY) {
         if (sectionY < 0 || sectionY >= RENDER_SECTION_COUNT) {
             throw new IllegalArgumentException("Invalid render section index: " + sectionY);
         }
@@ -95,12 +101,20 @@ public class Chunk {
         this.modified = modified;
     }
 
-    public void addBlockLocal(int localX, float worldY, int localZ, int blockType) {
+    public synchronized void addBlockLocal(int localX, float worldY, int localZ, int blockType) {
         int blockY = (int) Math.floor(worldY);
         BlockPos pos = new BlockPos(localX, blockY, localZ);
-        if (blocks.put(pos, new BlockData(pos, blockType)) == null) {
-            int sectionY = getRenderSectionIndex(blockY);
-            if (isValidRenderSectionIndex(sectionY)) {
+        boolean added = blocks.put(pos, new BlockData(pos, blockType)) == null;
+        int sectionY = getRenderSectionIndex(blockY);
+        if (isValidRenderSectionIndex(sectionY) && isInsideColumn(localX, localZ)) {
+            int[] types = renderSectionTypes[sectionY];
+            if (types == null) {
+                types = new int[CHUNK_SIZE * CHUNK_SIZE * RENDER_SECTION_HEIGHT];
+                Arrays.fill(types, -1);
+                renderSectionTypes[sectionY] = types;
+            }
+            types[sectionTypeIndex(localX, blockY, localZ)] = blockType;
+            if (added) {
                 renderSectionBlockCounts[sectionY]++;
             }
         }
@@ -112,14 +126,18 @@ public class Chunk {
         return blocks.get(pos);
     }
 
-    public boolean removeBlock(int localX, float worldY, int localZ) {
+    public synchronized boolean removeBlock(int localX, float worldY, int localZ) {
         int blockY = (int) Math.floor(worldY);
         BlockPos pos = new BlockPos(localX, blockY, localZ);
         boolean removed = blocks.remove(pos) != null;
         if (removed) {
             int sectionY = getRenderSectionIndex(blockY);
-            if (isValidRenderSectionIndex(sectionY)) {
-                renderSectionBlockCounts[sectionY]--;
+            if (isValidRenderSectionIndex(sectionY) && isInsideColumn(localX, localZ)) {
+                if (--renderSectionBlockCounts[sectionY] == 0) {
+                    renderSectionTypes[sectionY] = null;
+                } else {
+                    renderSectionTypes[sectionY][sectionTypeIndex(localX, blockY, localZ)] = -1;
+                }
             }
             modified = true;
         }
@@ -142,8 +160,47 @@ public class Chunk {
         return blocks.values();
     }
 
-    public boolean hasBlocksInRenderSection(int sectionY) {
+    public synchronized boolean hasBlocksInRenderSection(int sectionY) {
         return isValidRenderSectionIndex(sectionY) && renderSectionBlockCounts[sectionY] > 0;
+    }
+
+    synchronized void copyBlockTypes(
+        int x, int y, int z, int width, int height, int depth, int[] target, int offset
+    ) {
+        for (int dy = 0; dy < height; dy++) {
+            int blockY = y + dy;
+            int sectionY = getRenderSectionIndex(blockY);
+            int targetPlane = offset + dy * SectionBlockSnapshot.PLANE;
+            if (isValidRenderSectionIndex(sectionY)) {
+                int[] types = renderSectionTypes[sectionY];
+                if (types == null) {
+                    continue;
+                }
+                for (int dz = 0; dz < depth; dz++) {
+                    System.arraycopy(types, sectionTypeIndex(x, blockY, z + dz),
+                        target, targetPlane + dz * SectionBlockSnapshot.WIDTH, width);
+                }
+            } else {
+                // Blocks outside the render height can still occlude the top or bottom face.
+                for (int dz = 0; dz < depth; dz++) {
+                    int targetRow = targetPlane + dz * SectionBlockSnapshot.WIDTH;
+                    for (int dx = 0; dx < width; dx++) {
+                        BlockData block = blocks.get(new BlockPos(x + dx, blockY, z + dz));
+                        if (block != null) {
+                            target[targetRow + dx] = block.blockType;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static int sectionTypeIndex(int x, int y, int z) {
+        return ((y & (RENDER_SECTION_HEIGHT - 1)) * CHUNK_SIZE + z) * CHUNK_SIZE + x;
+    }
+
+    private static boolean isInsideColumn(int x, int z) {
+        return x >= 0 && x < CHUNK_SIZE && z >= 0 && z < CHUNK_SIZE;
     }
 
     public Collection<BlockPos> getBlockPosSnapshot() {

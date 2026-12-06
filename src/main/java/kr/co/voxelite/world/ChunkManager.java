@@ -262,6 +262,9 @@ public class ChunkManager {
         chunkAccessTime.remove(coord);
         unloadEligibleSince.remove(coord);
         clearDirtySections(coord);
+        if (chunk != null && chunk.isGenerated()) {
+            markAdjacentChunksDirty(coord);
+        }
     }
 
     private void loadOrGenerateChunkAsync(ChunkCoord coord) {
@@ -394,6 +397,10 @@ public class ChunkManager {
         if (dirtySet.add(key)) {
             dirtyChunks.offer(key);
         }
+    }
+
+    public boolean isRenderSectionDirty(RenderSectionKey key) {
+        return dirtySet.contains(key);
     }
 
     public void addDirtySectionsAroundBlock(Vector3 worldPos) {
@@ -682,6 +689,9 @@ public class ChunkManager {
         unloadEligibleSince.remove(coord);
         loadingChunks.remove(coord);
         clearDirtySections(coord);
+        if (removed.isGenerated()) {
+            markAdjacentChunksDirty(coord);
+        }
     }
 
     public boolean isChunkVisible(ChunkCoord coord) {

@@ -19,7 +19,7 @@ public class BlockManager {
     }
 
     /**
-     * Interface for placing blocks into renderer passes.
+     * Interface for placing blocks into renderer passes. Mesh workers may call it concurrently.
      */
     public interface IBlockRenderLayerProvider {
         BlockRenderLayer getRenderLayer(int blockType);
