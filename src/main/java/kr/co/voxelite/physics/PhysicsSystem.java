@@ -29,7 +29,18 @@ public class PhysicsSystem {
 
     /** Checks a one-block cardinal step without moving the entity. */
     public boolean canWalkOneBlock(Entity entity, int directionX, int directionZ) {
-        return canMoveOneBlock(entity, directionX, directionZ, 0f);
+        return canWalk(entity, directionX, directionZ, 1f);
+    }
+
+    public boolean canWalk(Entity entity, int directionX, int directionZ, float distance) {
+        if (!Float.isFinite(distance) || distance <= 0f || distance > 1f) {
+            throw new IllegalArgumentException("Expected a positive walking distance of at most one block");
+        }
+        return canMove(entity, directionX, directionZ, distance, 0f);
+    }
+
+    public boolean canStepDownOneBlock(Entity entity, int directionX, int directionZ) {
+        return entity.isOnGround() && canMove(entity, directionX, directionZ, 1f, -1f);
     }
 
     /** Checks both head clearance and the landing for a one-block climb. */
@@ -38,30 +49,54 @@ public class PhysicsSystem {
             return false;
         }
 
-        AABB body = entity.getAABB();
-        AABB lift = new AABB(new Vector3(body.getCenter()).add(0f, 0.5f, 0f),
-            body.getHalfWidth(), body.getHalfHeight() + 0.5f, body.getHalfDepth());
-        return !checkCollision(lift) && canMoveOneBlock(entity, directionX, directionZ, 1f);
+        return hasRoomToRise(entity.getAABB()) && canMove(entity, directionX, directionZ, 1f, 1f);
     }
 
-    private boolean canMoveOneBlock(Entity entity, int directionX, int directionZ, float rise) {
+    /** Probes a nearby route segment with the entity's dimensions, without moving it. */
+    public boolean canTraverse(Entity entity, Vector3 from, Vector3 to) {
+        float dx = to.x - from.x;
+        float dz = to.z - from.z;
+        float rise = to.y - from.y;
+        AABB dimensions = entity.getAABB();
+        AABB body = new AABB(new Vector3(from).add(0f, dimensions.getHalfHeight(), 0f),
+            dimensions.getHalfWidth(), dimensions.getHalfHeight(), dimensions.getHalfDepth());
+        if (rise > 0f && !hasRoomToRise(body)) {
+            return false;
+        }
+        return canMove(body, from.y, dx, dz, rise);
+    }
+
+    private boolean hasRoomToRise(AABB body) {
+        AABB lift = new AABB(new Vector3(body.getCenter()).add(0f, 0.5f, 0f),
+            body.getHalfWidth(), body.getHalfHeight() + 0.5f, body.getHalfDepth());
+        return !checkCollision(lift);
+    }
+
+    private boolean canMove(Entity entity, int directionX, int directionZ, float distance, float rise) {
         if (Math.abs((long) directionX) + Math.abs((long) directionZ) != 1) {
             throw new IllegalArgumentException("Expected one cardinal direction");
         }
 
-        AABB body = entity.getAABB();
-        Vector3 center = body.getCenter();
-        AABB swept = new AABB(new Vector3(center).add(directionX * 0.5f, rise, directionZ * 0.5f),
-            body.getHalfWidth() + Math.abs(directionX) * 0.5f,
+        return canMove(entity.getAABB(), entity.getPosition().y, directionX * distance, directionZ * distance, rise);
+    }
+
+    private boolean canMove(AABB body, float feetY, float dx, float dz, float rise) {
+        float halfX = dx * 0.5f;
+        float halfZ = dz * 0.5f;
+        AABB swept = new AABB(new Vector3(body.getCenter()).add(halfX, Math.max(rise, 0f), halfZ),
+            body.getHalfWidth() + Math.abs(halfX),
             body.getHalfHeight(),
-            body.getHalfDepth() + Math.abs(directionZ) * 0.5f);
+            body.getHalfDepth() + Math.abs(halfZ));
         if (checkCollision(swept)) {
             return false;
         }
 
         swept.setSize(body.getHalfWidth(), body.getHalfHeight(), body.getHalfDepth());
-        swept.offset(directionX * 0.5f, 0f, directionZ * 0.5f);
-        return hasGroundDirectlyBelow(swept, entity.getPosition().y + rise);
+        swept.offset(halfX, Math.min(rise, 0f), halfZ);
+        if (rise < 0f && checkCollision(swept)) {
+            return false;
+        }
+        return hasGroundDirectlyBelow(swept, feetY + rise);
     }
 
     /**
