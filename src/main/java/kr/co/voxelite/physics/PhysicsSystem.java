@@ -1,8 +1,6 @@
 package kr.co.voxelite.physics;
 
 import com.badlogic.gdx.math.Vector3;
-import kr.co.voxelite.entity.Entity;
-import kr.co.voxelite.entity.Player;
 import kr.co.voxelite.world.World;
 
 /**
@@ -28,23 +26,23 @@ public class PhysicsSystem {
     }
 
     /** Checks a one-block cardinal step without moving the entity. */
-    public boolean canWalkOneBlock(Entity entity, int directionX, int directionZ) {
+    public boolean canWalkOneBlock(PhysicsBody entity, int directionX, int directionZ) {
         return canWalk(entity, directionX, directionZ, 1f);
     }
 
-    public boolean canWalk(Entity entity, int directionX, int directionZ, float distance) {
+    public boolean canWalk(PhysicsBody entity, int directionX, int directionZ, float distance) {
         if (!Float.isFinite(distance) || distance <= 0f || distance > 1f) {
             throw new IllegalArgumentException("Expected a positive walking distance of at most one block");
         }
         return canMove(entity, directionX, directionZ, distance, 0f);
     }
 
-    public boolean canStepDownOneBlock(Entity entity, int directionX, int directionZ) {
+    public boolean canStepDownOneBlock(PhysicsBody entity, int directionX, int directionZ) {
         return entity.isOnGround() && canMove(entity, directionX, directionZ, 1f, -1f);
     }
 
     /** Checks both head clearance and the landing for a one-block climb. */
-    public boolean canClimbOneBlock(Entity entity, int directionX, int directionZ) {
+    public boolean canClimbOneBlock(PhysicsBody entity, int directionX, int directionZ) {
         if (!entity.isOnGround()) {
             return false;
         }
@@ -53,7 +51,7 @@ public class PhysicsSystem {
     }
 
     /** Probes a nearby route segment with the entity's dimensions, without moving it. */
-    public boolean canTraverse(Entity entity, Vector3 from, Vector3 to) {
+    public boolean canTraverse(PhysicsBody entity, Vector3 from, Vector3 to) {
         float dx = to.x - from.x;
         float dz = to.z - from.z;
         float rise = to.y - from.y;
@@ -72,7 +70,7 @@ public class PhysicsSystem {
         return !checkCollision(lift);
     }
 
-    private boolean canMove(Entity entity, int directionX, int directionZ, float distance, float rise) {
+    private boolean canMove(PhysicsBody entity, int directionX, int directionZ, float distance, float rise) {
         if (Math.abs((long) directionX) + Math.abs((long) directionZ) != 1) {
             throw new IllegalArgumentException("Expected one cardinal direction");
         }
@@ -109,11 +107,7 @@ public class PhysicsSystem {
     /**
      * Updates entity physics with Fixed Timestep
      */
-    public void update(Player player, float delta) {
-        update((Entity) player, delta);
-    }
-
-    public void update(Entity entity, float delta) {
+    public void update(PhysicsBody entity, float delta) {
         // Prevent spiral of death
         if (delta > MAX_FRAME_TIME) {
             delta = MAX_FRAME_TIME;
@@ -130,7 +124,7 @@ public class PhysicsSystem {
     /**
      * Single physics step with fixed timestep
      */
-    private void stepPhysics(Entity entity, float dt) {
+    private void stepPhysics(PhysicsBody entity, float dt) {
         applyGravity(entity, dt);
         
         float dx = entity.getVelocity().x * dt;
@@ -144,17 +138,17 @@ public class PhysicsSystem {
      * Applies gravity and clamps to terminal velocity.
      * Skips gravity in fly mode.
      */
-    private void applyGravity(Entity entity, float delta) {
+    private void applyGravity(PhysicsBody entity, float delta) {
         // Extension point: gravity can be disabled by subclasses (e.g., fly mode, creative mode)
         if (!entity.isGravityEnabled()) {
             return;
         }
         
         if (!entity.isOnGround()) {
-            entity.getVelocity().y += Entity.GRAVITY * delta;
+            entity.getVelocity().y += PhysicsBody.GRAVITY * delta;
             
-            if (entity.getVelocity().y < Entity.TERMINAL_VELOCITY) {
-                entity.getVelocity().y = Entity.TERMINAL_VELOCITY;
+            if (entity.getVelocity().y < PhysicsBody.TERMINAL_VELOCITY) {
+                entity.getVelocity().y = PhysicsBody.TERMINAL_VELOCITY;
             }
         }
     }
@@ -167,7 +161,7 @@ public class PhysicsSystem {
      * 2. Each axis is processed independently
      * 3. onGround is managed only during Y-axis processing (no rechecking after X/Z movement)
      */
-    private void moveAndCollide(Entity entity, float dx, float dy, float dz) {
+    private void moveAndCollide(PhysicsBody entity, float dx, float dy, float dz) {
         // Use a copy of current position (prevents direct modification of internal reference)
         Vector3 currentPos = new Vector3(entity.getPosition());
 
@@ -629,13 +623,9 @@ public class PhysicsSystem {
     /**
      * Attempts to make entity jump if on ground.
      */
-    public void tryJump(Player player) {
-        tryJump((Entity) player);
-    }
-
-    public void tryJump(Entity entity) {
+    public void tryJump(PhysicsBody entity) {
         if (entity.isOnGround()) {
-            entity.getVelocity().y = Entity.JUMP_VELOCITY;
+            entity.getVelocity().y = PhysicsBody.JUMP_VELOCITY;
             entity.setOnGround(false);
         }
     }

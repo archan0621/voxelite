@@ -1,7 +1,9 @@
 package kr.co.voxelite.engine;
 
 import com.badlogic.gdx.math.Vector3;
-import kr.co.voxelite.entity.Player;
+import kr.co.voxelite.entity.DefaultPlayerBody;
+import kr.co.voxelite.entity.PlayerView;
+import kr.co.voxelite.physics.PhysicsBody;
 import kr.co.voxelite.physics.PhysicsSystem;
 import kr.co.voxelite.util.PerformanceLogger;
 import kr.co.voxelite.world.BlockManager;
@@ -15,7 +17,7 @@ public class VoxeliteEngine {
 
     private final VoxeliteConfig config;
     private World world;
-    private Player player;
+    private PlayerView player;
     private PhysicsSystem physics;
     private boolean initialized = false;
     private float chunkUpdateAccumulator = 0f;
@@ -28,7 +30,7 @@ public class VoxeliteEngine {
         this(config, null);
     }
 
-    public VoxeliteEngine(VoxeliteConfig config, Player customPlayer) {
+    public VoxeliteEngine(VoxeliteConfig config, PlayerView customPlayer) {
         this.config = config;
         player = customPlayer;
     }
@@ -58,9 +60,9 @@ public class VoxeliteEngine {
 
         Vector3 adjustedSpawn = new Vector3(config.playerStartPosition.x, spawnY, config.playerStartPosition.z);
         if (player == null) {
-            player = new Player(adjustedSpawn);
+            player = new DefaultPlayerBody(adjustedSpawn);
         } else {
-            player.setPosition(adjustedSpawn);
+            getPlayer().setPosition(adjustedSpawn);
         }
 
         physics = new PhysicsSystem(world);
@@ -76,7 +78,7 @@ public class VoxeliteEngine {
         chunkUpdateAccumulator += safeDelta;
         if (chunkUpdateAccumulator >= CHUNK_UPDATE_INTERVAL && world.getChunkManager() != null) {
             long t0 = PerformanceLogger.now();
-            Vector3 playerPos = player.getPosition();
+            Vector3 playerPos = getPlayer().getPosition();
             world.updateChunks(playerPos.x, playerPos.z);
             PerformanceLogger.log("Engine", "updateChunks", PerformanceLogger.now() - t0);
             chunkUpdateAccumulator -= CHUNK_UPDATE_INTERVAL;
@@ -100,7 +102,11 @@ public class VoxeliteEngine {
         return world;
     }
 
-    public Player getPlayer() {
+    public PhysicsBody getPlayer() {
+        return player != null ? player.getBody() : null;
+    }
+
+    public PlayerView getPlayerView() {
         return player;
     }
 
@@ -138,7 +144,7 @@ public class VoxeliteEngine {
 
     public void updatePhysics(float delta) {
         if (initialized && physics != null && player != null) {
-            physics.update(player, normalizeDelta(delta));
+            physics.update(getPlayer(), normalizeDelta(delta));
         }
     }
 
@@ -146,7 +152,7 @@ public class VoxeliteEngine {
         return new Builder(null);
     }
 
-    public static Builder builder(Player customPlayer) {
+    public static Builder builder(PlayerView customPlayer) {
         return new Builder(customPlayer);
     }
 
@@ -159,9 +165,9 @@ public class VoxeliteEngine {
 
     public static class Builder {
         private final VoxeliteConfig.Builder configBuilder = VoxeliteConfig.builder();
-        private final Player customPlayer;
+        private final PlayerView customPlayer;
 
-        private Builder(Player customPlayer) {
+        private Builder(PlayerView customPlayer) {
             this.customPlayer = customPlayer;
         }
 

@@ -1,11 +1,10 @@
-package kr.co.voxelite.entity;
+package kr.co.voxelite.physics;
 
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
-import kr.co.voxelite.physics.AABB;
 
 /** A movable body whose position is the center of its feet. */
-public abstract class Entity {
+public abstract class PhysicsBody {
     public static final float GRAVITY = -20f;
     public static final float JUMP_VELOCITY = 7f;
     public static final float TERMINAL_VELOCITY = -50f;
@@ -17,7 +16,7 @@ public abstract class Entity {
     private boolean gravityEnabled = true;
     private float remainingPhysicsTime;
 
-    protected Entity(Vector3 startPosition, float width, float height) {
+    protected PhysicsBody(Vector3 startPosition, float width, float height) {
         if (!Float.isFinite(width) || !Float.isFinite(height) || width <= 0 || height <= 0) {
             throw new IllegalArgumentException("Body width and height must be finite and positive");
         }

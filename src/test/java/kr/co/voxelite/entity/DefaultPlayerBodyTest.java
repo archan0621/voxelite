@@ -9,16 +9,16 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for Player class
+ * Unit tests for DefaultPlayerBody class
  */
-class PlayerTest extends GdxTestRunner {
+class DefaultPlayerBodyTest extends GdxTestRunner {
     
-    private Player player;
+    private DefaultPlayerBody player;
     
     @BeforeEach
     void setUp() {
         Vector3 startPos = new Vector3(0, 0, 0);
-        player = new Player(startPos);
+        player = new DefaultPlayerBody(startPos);
     }
     
     @Test
@@ -27,7 +27,7 @@ class PlayerTest extends GdxTestRunner {
         Vector3 startPos = new Vector3(10, 20, 30);
         
         // When
-        Player newPlayer = new Player(startPos);
+        DefaultPlayerBody newPlayer = new DefaultPlayerBody(startPos);
         
         // Then
         Vector3 actualPos = newPlayer.getPosition();
@@ -90,7 +90,7 @@ class PlayerTest extends GdxTestRunner {
         AABB aabb = player.getAABB();
         Vector3 center = aabb.getCenter();
         assertEquals(10, center.x, 0.001f);
-        assertEquals(20 + Player.HEIGHT / 2f, center.y, 0.001f);
+        assertEquals(20 + DefaultPlayerBody.HEIGHT / 2f, center.y, 0.001f);
         assertEquals(30, center.z, 0.001f);
     }
     
@@ -105,7 +105,7 @@ class PlayerTest extends GdxTestRunner {
         
         // Then
         assertEquals(0, eyePos.x, 0.001f);
-        assertEquals(Player.EYE_HEIGHT, eyePos.y, 0.001f);
+        assertEquals(DefaultPlayerBody.EYE_HEIGHT, eyePos.y, 0.001f);
         assertEquals(0, eyePos.z, 0.001f);
     }
     
@@ -143,9 +143,9 @@ class PlayerTest extends GdxTestRunner {
         AABB aabb = player.getAABB();
         
         // Then
-        assertEquals(Player.WIDTH / 2f, aabb.getHalfWidth(), 0.001f);
-        assertEquals(Player.HEIGHT / 2f, aabb.getHalfHeight(), 0.001f);
-        assertEquals(Player.WIDTH / 2f, aabb.getHalfDepth(), 0.001f);
+        assertEquals(DefaultPlayerBody.WIDTH / 2f, aabb.getHalfWidth(), 0.001f);
+        assertEquals(DefaultPlayerBody.HEIGHT / 2f, aabb.getHalfHeight(), 0.001f);
+        assertEquals(DefaultPlayerBody.WIDTH / 2f, aabb.getHalfDepth(), 0.001f);
     }
 
     @Test
@@ -154,16 +154,16 @@ class PlayerTest extends GdxTestRunner {
         Vector3 playerPos = new Vector3(10, 20, 30);
 
         // When
-        AABB aabb = Player.createCollisionAABB(playerPos);
+        AABB aabb = DefaultPlayerBody.createCollisionAABB(playerPos);
 
         // Then
         Vector3 center = aabb.getCenter();
         assertEquals(10, center.x, 0.001f);
-        assertEquals(20 + Player.HEIGHT / 2f, center.y, 0.001f);
+        assertEquals(20 + DefaultPlayerBody.HEIGHT / 2f, center.y, 0.001f);
         assertEquals(30, center.z, 0.001f);
-        assertEquals(Player.WIDTH / 2f, aabb.getHalfWidth(), 0.001f);
-        assertEquals(Player.HEIGHT / 2f, aabb.getHalfHeight(), 0.001f);
-        assertEquals(Player.WIDTH / 2f, aabb.getHalfDepth(), 0.001f);
+        assertEquals(DefaultPlayerBody.WIDTH / 2f, aabb.getHalfWidth(), 0.001f);
+        assertEquals(DefaultPlayerBody.HEIGHT / 2f, aabb.getHalfHeight(), 0.001f);
+        assertEquals(DefaultPlayerBody.WIDTH / 2f, aabb.getHalfDepth(), 0.001f);
     }
 
     @Test
@@ -173,20 +173,20 @@ class PlayerTest extends GdxTestRunner {
 
         // Then
         assertTrue(player.collidesWithBlock(new Vector3(0, 0, 0)));
-        assertTrue(Player.collidesWithBlockAt(new Vector3(0, 0, 0), new Vector3(0, 0, 0)));
+        assertTrue(DefaultPlayerBody.collidesWithBlockAt(new Vector3(0, 0, 0), new Vector3(0, 0, 0)));
         assertFalse(player.collidesWithBlock(new Vector3(2, 0, 0)));
-        assertFalse(Player.collidesWithBlockAt(new Vector3(0, 0, 0), new Vector3(2, 0, 0)));
+        assertFalse(DefaultPlayerBody.collidesWithBlockAt(new Vector3(0, 0, 0), new Vector3(2, 0, 0)));
     }
     
     @Test
     void constants_ShouldHaveCorrectValues() {
         // Then
-        assertEquals(0.6f, Player.WIDTH);
-        assertEquals(1.8f, Player.HEIGHT);
-        assertEquals(1.62f, Player.EYE_HEIGHT);
-        assertEquals(-20f, Player.GRAVITY);
-        assertEquals(7f, Player.JUMP_VELOCITY);
-        assertEquals(-50f, Player.TERMINAL_VELOCITY);
+        assertEquals(0.6f, DefaultPlayerBody.WIDTH);
+        assertEquals(1.8f, DefaultPlayerBody.HEIGHT);
+        assertEquals(1.62f, DefaultPlayerBody.EYE_HEIGHT);
+        assertEquals(-20f, DefaultPlayerBody.GRAVITY);
+        assertEquals(7f, DefaultPlayerBody.JUMP_VELOCITY);
+        assertEquals(-50f, DefaultPlayerBody.TERMINAL_VELOCITY);
     }
     
     @Test

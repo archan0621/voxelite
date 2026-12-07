@@ -1,7 +1,7 @@
 package kr.co.voxelite.engine;
 
 import com.badlogic.gdx.math.Vector3;
-import kr.co.voxelite.entity.Player;
+import kr.co.voxelite.entity.DefaultPlayerBody;
 import kr.co.voxelite.physics.PhysicsSystem;
 import kr.co.voxelite.world.Chunk;
 import kr.co.voxelite.world.IChunkLoadPolicy;
@@ -73,7 +73,7 @@ class VoxeliteEngineTest {
         engine.initialize();
 
         assertTrue(engine.getWorld() instanceof World);
-        assertTrue(engine.getPlayer() instanceof Player);
+        assertTrue(engine.getPlayer() instanceof DefaultPlayerBody);
         assertTrue(engine.getPhysics() instanceof PhysicsSystem);
     }
 

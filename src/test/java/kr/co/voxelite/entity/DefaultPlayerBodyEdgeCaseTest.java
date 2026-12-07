@@ -8,15 +8,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Edge case tests for Player class - covering NaN/Infinity coordinates and boundary cases
+ * Edge case tests for DefaultPlayerBody class - covering NaN/Infinity coordinates and boundary cases
  */
-class PlayerEdgeCaseTest extends GdxTestRunner {
+class DefaultPlayerBodyEdgeCaseTest extends GdxTestRunner {
     
-    private Player player;
+    private DefaultPlayerBody player;
     
     @BeforeEach
     void setUp() {
-        player = new Player(new Vector3(0, 0, 0));
+        player = new DefaultPlayerBody(new Vector3(0, 0, 0));
     }
     
     @Test

@@ -1,8 +1,8 @@
 package kr.co.voxelite.physics;
 
 import com.badlogic.gdx.math.Vector3;
-import kr.co.voxelite.entity.Entity;
-import kr.co.voxelite.entity.Player;
+import kr.co.voxelite.physics.PhysicsBody;
+import kr.co.voxelite.entity.DefaultPlayerBody;
 import kr.co.voxelite.world.BlockManager;
 import kr.co.voxelite.world.World;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,13 +15,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PhysicsSystemTest {
     private PhysicsSystem physics;
     private World world;
-    private Player player;
+    private DefaultPlayerBody player;
 
     @BeforeEach
     void setUp() {
         world = new World(new BlockManager());
         physics = new PhysicsSystem(world);
-        player = new Player(new Vector3(0, 2, 0));
+        player = new DefaultPlayerBody(new Vector3(0, 2, 0));
     }
 
     @Test
@@ -58,7 +58,7 @@ class PhysicsSystemTest {
 
         physics.tryJump(player);
 
-        assertEquals(Player.JUMP_VELOCITY, player.getVelocity().y, 0.001f);
+        assertEquals(DefaultPlayerBody.JUMP_VELOCITY, player.getVelocity().y, 0.001f);
         assertFalse(player.isOnGround());
     }
 
@@ -72,14 +72,14 @@ class PhysicsSystemTest {
         physics.update(player, 1f / 60f);
 
         assertEquals(0f, player.getVelocity().x, 0.001f);
-        assertEquals(0.5f - Player.WIDTH / 2f - 0.001f, player.getPosition().x, 0.001f);
+        assertEquals(0.5f - DefaultPlayerBody.WIDTH / 2f - 0.001f, player.getPosition().x, 0.001f);
     }
 
     @Test
     void eachBodyKeepsItsOwnPhysicsTimeAndWallClearance() {
         world.addBlock(new Vector3(1, 0, 0), 0);
-        Entity wide = new Entity(new Vector3(0, 0, 0), 0.8f, 0.9f) {};
-        Entity narrow = new Entity(new Vector3(0, 0, 0), 0.4f, 0.9f) {};
+        PhysicsBody wide = new PhysicsBody(new Vector3(0, 0, 0), 0.8f, 0.9f) {};
+        PhysicsBody narrow = new PhysicsBody(new Vector3(0, 0, 0), 0.4f, 0.9f) {};
         wide.getVelocity().x = 24f;
         narrow.getVelocity().x = 24f;
 
