@@ -1,0 +1,31 @@
+name: Core and starter
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10'
+      - run: gradle --no-daemon build publishMavenJavaPublicationToStagingRepository
+      - run: gradle --no-daemon -p examples/headless run -PvoxeliteRepository="$PWD/build/maven-staging"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voxelite-maven-staging
+          path: build/maven-staging/
+          if-no-files-found: error
