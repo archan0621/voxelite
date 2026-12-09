@@ -1,0 +1,23 @@
+site_name: Voxelite | Java Voxel Game Engine
+site_description: Build Minecraft-style worlds with a headless Java voxel engine, a LibGDX client, and a Netty server.
+site_url: https://archan0621.github.io/voxelite/
+repo_url: https://github.com/archan0621/voxelite
+repo_name: archan0621/voxelite
+theme: mkdocs
+strict: true
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Examples: examples.md
+  - Guides:
+      - Java voxel sandbox: guides/build-minecraft-clone-java.md
+      - LibGDX voxel rendering: guides/libgdx-voxel-engine.md
+      - Chunk-based worlds: guides/infinite-chunk-world.md
+      - Greedy meshing and visible faces: guides/greedy-meshing.md
+      - Voxel collision: guides/voxel-collision.md
+      - Multiplayer with Netty: guides/multiplayer-voxel-server.md
+      - World persistence: guides/save-voxel-chunks.md
+      - AI coding workflow: guides/build-voxel-game-with-ai.md
+  - API map: api.md
+  - Benchmarks: benchmarks.md
+  - Maintainer release and discovery guide: release-and-discovery.md

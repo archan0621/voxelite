@@ -1,0 +1,10 @@
+# Voxelite
+
+> Headless Java voxel game engine for chunked worlds, persistence and block physics. Voxelient provides LibGDX rendering and Voxeliver provides a Netty server.
+
+- [Getting started](https://archan0621.github.io/voxelite/getting-started/)
+- [API map](https://archan0621.github.io/voxelite/api/)
+- [Headless starter source](https://github.com/archan0621/voxelite/tree/main/examples/headless)
+- [Voxelient client](https://github.com/archan0621/voxelient)
+- [Voxeliver server](https://github.com/archan0621/voxeliver)
+- [OpenCraft reference game](https://github.com/archan0621/Opencraft)

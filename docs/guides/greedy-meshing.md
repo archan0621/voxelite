@@ -1,0 +1,5 @@
+# Greedy meshing and visible-face voxel rendering
+
+First remove faces hidden by adjacent blocks, including neighbors across section boundaries. Greedy meshing can then merge visible coplanar faces that share a material and orientation. Texture mapping, render layer and neighbor rules need to survive that merge.
+
+Voxelient's current terrain path emits individual visible faces from section data and reuses upload buffers. The repository also contains a greedy implementation and a test that expands merged quads back into individual faces. Use that comparison to check coverage before experimenting with a different mesh strategy. Measure CPU compile time, upload time and rendered quads under the same camera path and terrain seed. [BlockMeshBuilder](https://github.com/archan0621/voxelient/blob/main/src/main/java/kr/co/voxelient/render/BlockMeshBuilder.java) · [SimpleSectionMeshTest](https://github.com/archan0621/voxelient/blob/main/src/test/java/kr/co/voxelient/render/SimpleSectionMeshTest.java)

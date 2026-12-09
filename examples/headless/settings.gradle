@@ -1,0 +1,5 @@
+rootProject.name = 'voxelite-starter'
+
+if (!providers.gradleProperty('voxeliteRepository').isPresent()) {
+    includeBuild('../..')
+}

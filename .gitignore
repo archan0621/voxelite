@@ -45,3 +45,6 @@ Thumbs.db
 
 # Local configuration
 local.properties
+
+# MkDocs output
+/site/

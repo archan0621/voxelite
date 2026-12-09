@@ -1,0 +1,27 @@
+plugins {
+    id 'application'
+}
+
+repositories {
+    def localPackages = providers.gradleProperty('voxeliteRepository')
+    if (localPackages.isPresent()) {
+        maven {
+            url = uri(localPackages.get())
+            content { includeGroup('kr.co.archan') }
+        }
+    }
+    mavenCentral()
+}
+
+dependencies {
+    implementation "kr.co.archan:voxelite:${providers.gradleProperty('voxeliteVersion').getOrElse('1.0-SNAPSHOT')}"
+}
+
+application {
+    mainClass = 'example.Main'
+}
+
+tasks.register('chunkIoBenchmark', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'example.ChunkIoBenchmark'
+}

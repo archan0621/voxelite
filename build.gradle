@@ -1,9 +1,10 @@
 plugins {
     id 'java-library'
+    id 'maven-publish'
 }
 
 group = 'kr.co.archan'
-version = '1.0-SNAPSHOT'
+version = providers.gradleProperty('voxeliteVersion').getOrElse('1.0-SNAPSHOT')
 
 repositories {
     mavenCentral()
@@ -12,6 +13,8 @@ repositories {
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
+    withSourcesJar()
+    withJavadocJar()
 }
 
 ext {
@@ -41,5 +44,40 @@ test {
 // JAR 파일 생성 시 의존성 포함하지 않음 (thin JAR)
 jar {
     archiveBaseName.set('voxelite')
-    archiveVersion.set('1.0-SNAPSHOT')
+}
+
+tasks.withType(Jar).configureEach {
+    from('LICENSE') {
+        into 'META-INF'
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            pom {
+                name = 'Voxelite'
+                description = 'A headless Java voxel game engine for chunked worlds and block physics.'
+                url = 'https://github.com/archan0621/voxelite'
+                licenses {
+                    license {
+                        name = 'Apache License, Version 2.0'
+                        url = 'https://www.apache.org/licenses/LICENSE-2.0'
+                    }
+                }
+                scm {
+                    url = 'https://github.com/archan0621/voxelite'
+                    connection = 'scm:git:https://github.com/archan0621/voxelite.git'
+                }
+            }
+        }
+    }
+    repositories {
+        maven {
+            name = 'staging'
+            url = uri(providers.gradleProperty('publicationRepository').getOrElse(
+                layout.buildDirectory.dir('maven-staging').get().asFile.path))
+        }
+    }
 }
