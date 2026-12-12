@@ -1,5 +1,7 @@
 # Voxelite | Headless Java voxel game engine
 
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+
 Voxelite supplies chunked worlds, world persistence, block collision and ray casting for Minecraft-style voxel games on the JVM. Games supply terrain generation, chunk loading policy and block properties. The core uses LibGDX math types and runs without a graphical context.
 
 | Project | Use it for |
@@ -28,4 +30,6 @@ Start with the [OpenCraft source setup](https://github.com/archan0621/Opencraft#
 
 ## License
 
-Voxelite includes the [Apache License, Version 2.0](LICENSE). Other repositories and game assets have their own licensing terms.
+Voxelite's project-authored source code is licensed under the [Apache License, Version 2.0 (Apache-2.0)](LICENSE). See the notes on the provenance of `SimplexNoise.java` before reusing that file separately.
+
+See [NOTICE](NOTICE) for project attribution and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party terms.

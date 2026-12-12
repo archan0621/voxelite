@@ -2,7 +2,7 @@
 
 ## Stage a release
 
-1. Review redistribution terms for OpenCraft source and assets and for Voxelient. Voxelite and Voxeliver already contain Apache 2.0 license files.
+1. The four repositories license their project-authored source code under Apache-2.0. Before distributing OpenCraft binaries, review the [game asset terms, source exceptions and dependencies](https://github.com/archan0621/Opencraft/blob/main/THIRD_PARTY_NOTICES.md). Review [Voxelite’s simplex noise attribution](https://github.com/archan0621/voxelite/blob/main/THIRD_PARTY_NOTICES.md#simplex-noise-provenance) when reusing its source.
 2. Match the four Git revisions and run OpenCraft's composite CI. This catches mismatches across the player, terrain and networking APIs.
 3. From the directory containing all four repositories, choose a shared version and a new destination. Run the modules in order.
 
