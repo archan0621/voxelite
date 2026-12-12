@@ -3,5 +3,6 @@ Copyright the Voxelite contributors.
 
 This product includes software developed by the Voxelite project.
 
-The simplex noise implementation follows Ken Perlin’s algorithm and
-resembles example code by Stefan Gustavson. See THIRD_PARTY_NOTICES.md.
+The simplex noise implementation uses Ken Perlin’s algorithm and is
+adapted from Stefan Gustavson’s public-domain Java reference, which
+credits optimizations by Peter Eastman. See THIRD_PARTY_NOTICES.md.

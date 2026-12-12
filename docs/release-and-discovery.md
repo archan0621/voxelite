@@ -34,7 +34,7 @@ python3 voxelite/scripts/central-bundle.py "$stage" voxelite-0.1.0-central.zip \
 
 The ZIP follows Maven's directory layout. It contains the three POMs and binary, sources and Javadoc JARs with verified detached signatures and MD5, SHA-1, SHA-256 and SHA-512 checksums. [Central requirements](https://central.sonatype.org/publish/requirements/) · [GPG and public key distribution](https://central.sonatype.org/publish/requirements/gpg/) · [Portal bundle format](https://central.sonatype.org/publish/publish-portal-upload/)
 
-Resolve the [Voxelite simplex noise provenance review](https://github.com/archan0621/voxelite/blob/main/THIRD_PARTY_NOTICES.md#simplex-noise-provenance) before uploading a release candidate. For a separate OpenCraft binary release, review its [asset terms, source exceptions and dependencies](https://github.com/archan0621/Opencraft/blob/main/THIRD_PARTY_NOTICES.md).
+Voxelite attributes its seeded simplex sampler to [Gustavson’s public-domain Java reference](https://github.com/archan0621/voxelite/blob/main/THIRD_PARTY_NOTICES.md#simplex-noise-provenance). The sampler preserved the tested terrain and saved-to-new chunk boundaries. For a separate OpenCraft binary release, review its [asset terms, source exceptions and dependencies](https://github.com/archan0621/Opencraft/blob/main/THIRD_PARTY_NOTICES.md).
 
 ## Verify a published release
 

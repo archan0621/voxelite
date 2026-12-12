@@ -34,6 +34,6 @@ Start with the [OpenCraft source setup](https://github.com/archan0621/Opencraft#
 
 ## License
 
-Voxelite's project-authored source code is licensed under the [Apache License, Version 2.0 (Apache-2.0)](LICENSE). See the notes on the provenance of `SimplexNoise.java` before reusing that file separately.
+Voxelite's project-authored source code is licensed under the [Apache License, Version 2.0 (Apache-2.0)](LICENSE). The bundled simplex sampler includes material from Gustavson’s public-domain reference.
 
 See [NOTICE](NOTICE) for project attribution and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party terms.

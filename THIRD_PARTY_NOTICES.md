@@ -12,6 +12,8 @@ Voxelite publishes thin JARs. Dependencies are resolved separately and retain th
 
 ## Simplex noise provenance
 
-`src/main/java/kr/co/voxelite/world/SimplexNoise.java` credits Ken Perlin and contains a closely matching 2D/3D implementation to [Stefan Gustavson's 2012 Java reference](https://itn-web.it.liu.se/~stegu76/simplexnoise/SimplexNoise.java), whose header places the code in the public domain and credits Peter Eastman's optimizations. [Gustavson put his example code in the public domain](https://www.itn.liu.se/~stegu76/simplexnoise/DSOnoises.html). The exact origin and terms of every portion of the local file could not be established from its history. The Apache-2.0 declaration covers project-authored portions and does not claim to relicense upstream portions.
+Voxelite's `src/main/java/kr/co/voxelite/world/SimplexNoise.java` is adapted directly from [Stefan Gustavson's Java reference](https://itn-web.it.liu.se/~stegu76/simplexnoise/SimplexNoise.java), version **2012-03-09**. The downloaded source SHA-256 is `80419585f71d327a363f92106bcc90843c75aaf0b711ccd05d0babc1c39e9332`.
 
-The local implementation replaces the fixed permutation table with a seeded shuffle and uses a different array layout. The 2D code first appears in commit `d9b5c1c`, and the 3D overload first appears in `c81650b`. Neither introduction identifies the exact source revision. Confirm the provenance of the local adaptation before the first Maven Central release, or replace it with a traceable implementation and verify compatible terrain behavior.
+Gustavson placed the reference implementation in the public domain. Its source header is preserved and credits Peter Eastman's optimizations. Ken Perlin is credited for the simplex noise algorithm. Voxelite's own changes are covered by the project's Apache-2.0 license.
+
+The adaptation retains the 2D and 3D sampling code, removes the unused 4D sampler, and replaces the fixed table with per-instance tables initialized by a seeded backward shuffle. The shuffle preserves the existing seed-to-permutation mapping. The constructor and both public `noise` overloads retain their previous signatures.
