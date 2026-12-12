@@ -28,6 +28,10 @@ dependencies {
 
 [Official documentation](https://archan0621.github.io/voxelite/) · [Getting Started, including Gradle Groovy and Maven examples](https://archan0621.github.io/voxelite/getting-started/)
 
+## Start a game
+
+Use the [independent Voxelite Starter](https://github.com/archan0621/voxelite-starter) to run a small desktop voxel sandbox or start your own game from the GitHub template. It includes headless tests and uses the published 0.1.0 packages.
+
 ## Run the headless starter from source
 
 Use Git and JDK 21. This example edits a voxel in memory and checks that the engine reports the new state.

@@ -10,6 +10,18 @@ Install Voxelite 0.1.0 from Maven Central with **Java 17 or later**. Choose the 
 
 Voxelient and Voxeliver each bring in Voxelite transitively. For a headless project, start with Voxelite alone.
 
+## Start from a playable template
+
+The [Voxelite Starter](https://github.com/archan0621/voxelite-starter) is a standalone GitHub template with a LibGDX desktop game, procedural terrain, first-person movement, block editing and saving. It includes a separate headless module with tests.
+
+```bash
+git clone https://github.com/archan0621/voxelite-starter.git
+cd voxelite-starter
+./gradlew :desktop:run
+```
+
+Use `gradlew.bat :desktop:run` in Windows Command Prompt.
+
 ## Gradle Kotlin DSL
 
 Add the dependency to `build.gradle.kts` in your Java or Application project.

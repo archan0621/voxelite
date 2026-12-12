@@ -8,6 +8,7 @@ The 0.1.0 libraries are available from Maven Central and target Java 17. Gradle 
 - `io.github.archan0621:voxelient:0.1.0` — LibGDX rendering, terrain meshes, camera and input
 - `io.github.archan0621:voxeliver:0.1.0` — Netty server, player sessions, chunk streaming and block updates
 
+- [Independent game template](https://github.com/archan0621/voxelite-starter): runnable Java desktop voxel game, headless tests and AGENTS.md for coding agents. Uses Maven Central 0.1.0.
 - [Getting started](https://archan0621.github.io/voxelite/getting-started/)
 - [API map](https://archan0621.github.io/voxelite/api/)
 - [Headless starter source](https://github.com/archan0621/voxelite/tree/v0.1.0/examples/headless)
