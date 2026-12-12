@@ -2,9 +2,15 @@
 
 > Headless Java voxel game engine for chunked worlds, persistence and block physics. Voxelient provides LibGDX rendering and Voxeliver provides a Netty server.
 
+The 0.1.0 libraries are available from Maven Central and target Java 17. Gradle users can resolve them with `mavenCentral()`. Choose the modules you need. Voxelient and Voxeliver each depend on Voxelite.
+
+- `io.github.archan0621:voxelite:0.1.0` — Headless chunks, persistence, block collision and ray casting
+- `io.github.archan0621:voxelient:0.1.0` — LibGDX rendering, terrain meshes, camera and input
+- `io.github.archan0621:voxeliver:0.1.0` — Netty server, player sessions, chunk streaming and block updates
+
 - [Getting started](https://archan0621.github.io/voxelite/getting-started/)
 - [API map](https://archan0621.github.io/voxelite/api/)
-- [Headless starter source](https://github.com/archan0621/voxelite/tree/main/examples/headless)
+- [Headless starter source](https://github.com/archan0621/voxelite/tree/v0.1.0/examples/headless)
 - [Voxelient client](https://github.com/archan0621/voxelient)
 - [Voxeliver server](https://github.com/archan0621/voxeliver)
 - [OpenCraft reference game](https://github.com/archan0621/Opencraft)

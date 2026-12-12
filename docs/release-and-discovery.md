@@ -1,8 +1,10 @@
 # Release and discovery guide
 
+For application setup, see [Getting Started](getting-started.md). The staging steps below are for maintainers preparing and validating a release.
+
 ## Stage the three Maven libraries
 
-The candidate coordinates are `io.github.archan0621:{voxelite,voxelient,voxeliver}:0.1.0`. Stage from the four compatible sibling checkouts with JDK 21 and OpenCraft's Gradle 8.10 Wrapper. OpenCraft is the reference game and is outside the Maven publication.
+The 0.1.0 release coordinates are `io.github.archan0621:{voxelite,voxelient,voxeliver}:0.1.0`. Stage from the four compatible sibling checkouts with JDK 21 and OpenCraft's Gradle 8.10 Wrapper. OpenCraft is the reference game and is outside the Maven publication.
 
 ```bash
 stage="$(mktemp -d)/repository"
@@ -16,7 +18,7 @@ stage="$(mktemp -d)/repository"
 )
 ```
 
-Run the standalone package checks with JDK 17. The smoke build uses Maven POMs and resolves Voxelite's group only from the staged repository when the property is set. Each check declares one ecosystem dependency. The rendering check compiles mesh data on the CPU and the server check starts a world and exercises the Netty packet codec.
+Run the standalone package checks with JDK 17. The smoke build uses Maven POMs and resolves Voxelite's group only from the staged repository when the property is set. Each check declares one ecosystem dependency. The rendering check compiles mesh data on the CPU and the server check starts and stops a server world and exercises its packet codec through Netty’s embedded channel.
 
 ```bash
 ./voxelite/gradlew -p voxelite/examples/release-smoke clean verifyPackages \
@@ -34,11 +36,11 @@ python3 voxelite/scripts/central-bundle.py "$stage" voxelite-0.1.0-central.zip \
 
 The ZIP follows Maven's directory layout. It contains the three POMs and binary, sources and Javadoc JARs with verified detached signatures and MD5, SHA-1, SHA-256 and SHA-512 checksums. [Central requirements](https://central.sonatype.org/publish/requirements/) · [GPG and public key distribution](https://central.sonatype.org/publish/requirements/gpg/) · [Portal bundle format](https://central.sonatype.org/publish/publish-portal-upload/)
 
-Voxelite attributes its seeded simplex sampler to [Gustavson’s public-domain Java reference](https://github.com/archan0621/voxelite/blob/main/THIRD_PARTY_NOTICES.md#simplex-noise-provenance). The sampler preserved the tested terrain and saved-to-new chunk boundaries. For a separate OpenCraft binary release, review its [asset terms, source exceptions and dependencies](https://github.com/archan0621/Opencraft/blob/main/THIRD_PARTY_NOTICES.md).
+Voxelite attributes its seeded simplex sampler to [Gustavson’s public-domain Java reference](https://github.com/archan0621/voxelite/blob/v0.1.0/THIRD_PARTY_NOTICES.md#simplex-noise-provenance). The sampler preserved the tested terrain and saved-to-new chunk boundaries. For a separate OpenCraft binary release, review its [asset terms, source exceptions and dependencies](https://github.com/archan0621/Opencraft/blob/main/THIRD_PARTY_NOTICES.md).
 
 ## Verify a published release
 
-After Central lists the three coordinates, use JDK 17 and a fresh Gradle user home. Run the same standalone checks without the staging override. The consumer then resolves dependencies from Maven Central.
+Use JDK 17 and a fresh Gradle user home to verify the publicly released packages. Run the same standalone checks without the staging override. The consumer then resolves dependencies from Maven Central.
 
 ```bash
 GRADLE_USER_HOME="$(mktemp -d)" ./voxelite/gradlew \

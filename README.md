@@ -1,5 +1,6 @@
 # Voxelite | Headless Java voxel game engine
 
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.archan0621/voxelite)](https://central.sonatype.com/artifact/io.github.archan0621/voxelite/0.1.0)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
 Voxelite supplies chunked worlds, world persistence, block collision and ray casting for Minecraft-style voxel games on the JVM. Games supply terrain generation, chunk loading policy and block properties. The core uses LibGDX math types and runs without a graphical context.
@@ -11,7 +12,23 @@ Voxelite supplies chunked worlds, world persistence, block collision and ray cas
 | [Voxeliver](https://github.com/archan0621/voxeliver) | Dedicated Netty server, player sessions, chunk streaming and block updates |
 | [OpenCraft](https://github.com/archan0621/Opencraft) | Reference desktop game and dedicated server integration |
 
-## Run the headless starter
+## Install from Maven Central
+
+Use Java 17 or later. Add this dependency to your Gradle project.
+
+```kotlin
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation("io.github.archan0621:voxelite:0.1.0")
+}
+```
+
+[Official documentation](https://archan0621.github.io/voxelite/) · [Getting Started, including Gradle Groovy and Maven examples](https://archan0621.github.io/voxelite/getting-started/)
+
+## Run the headless starter from source
 
 Use Git and JDK 21. This example edits a voxel in memory and checks that the engine reports the new state.
 
@@ -22,15 +39,11 @@ cd voxelite
 ./gradlew -p examples/headless run
 ```
 
-The [starter source](examples/headless) works without the other three repositories. See the [getting-started guide](docs/getting-started.md) for local Maven consumption or the [API guide](docs/api.md) for terrain, persistence and physics entry points.
+The [starter source](examples/headless) works without the other three repositories. See the [getting-started guide](docs/getting-started.md) for published package usage or the [API guide](docs/api.md) for terrain, persistence and physics entry points.
 
 ## Multiplayer and desktop games
 
 Start with the [OpenCraft source setup](https://github.com/archan0621/Opencraft#build-from-source) for a full game. Keep the four sibling repositories on compatible revisions. The [technical guides](docs/index.md) explain how the engine pieces fit together.
-
-## Maven package
-
-`io.github.archan0621:voxelite:0.1.0` is the first release candidate and is pending Maven Central publication. The package targets Java 17. See [Getting Started](docs/getting-started.md) for local staging and installation.
 
 ## License
 

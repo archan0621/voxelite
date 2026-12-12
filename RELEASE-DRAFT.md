@@ -1,4 +1,6 @@
-# Voxelite ecosystem 0.1.0
+# Voxelite ecosystem 0.1.0 release candidate notes
+
+For the published release, see the [GitHub release notes](https://github.com/archan0621/voxelite/releases/tag/v0.1.0) and [official installation guide](https://archan0621.github.io/voxelite/getting-started/).
 
 First Maven release candidate for the Voxelite ecosystem. OpenCraft is the reference application.
 
