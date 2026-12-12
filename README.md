@@ -28,6 +28,10 @@ The [starter source](examples/headless) works without the other three repositori
 
 Start with the [OpenCraft source setup](https://github.com/archan0621/Opencraft#build-from-source) for a full game. Keep the four sibling repositories on compatible revisions. The [technical guides](docs/index.md) explain how the engine pieces fit together.
 
+## Maven package
+
+`io.github.archan0621:voxelite:0.1.0` is the first release candidate and is pending Maven Central publication. The package targets Java 17. See [Getting Started](docs/getting-started.md) for local staging and installation.
+
 ## License
 
 Voxelite's project-authored source code is licensed under the [Apache License, Version 2.0 (Apache-2.0)](LICENSE). See the notes on the provenance of `SimplexNoise.java` before reusing that file separately.

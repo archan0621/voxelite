@@ -3,8 +3,8 @@ plugins {
     id 'maven-publish'
 }
 
-group = 'kr.co.archan'
-version = providers.gradleProperty('voxeliteVersion').getOrElse('1.0-SNAPSHOT')
+group = 'io.github.archan0621'
+version = providers.gradleProperty('voxeliteVersion').getOrElse('0.1.0')
 
 repositories {
     mavenCentral()
@@ -37,6 +37,10 @@ dependencies {
     testImplementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
 }
 
+tasks.withType(JavaCompile).configureEach {
+    options.release.set(17)
+}
+
 test {
     useJUnitPlatform()
 }
@@ -66,9 +70,17 @@ publishing {
                         url = 'https://www.apache.org/licenses/LICENSE-2.0'
                     }
                 }
+                developers {
+                    developer {
+                        id = 'archan0621'
+                        name = 'Jongha Park'
+                        url = 'https://github.com/archan0621'
+                    }
+                }
                 scm {
                     url = 'https://github.com/archan0621/voxelite'
                     connection = 'scm:git:https://github.com/archan0621/voxelite.git'
+                    developerConnection = 'scm:git:ssh://git@github.com/archan0621/voxelite.git'
                 }
             }
         }

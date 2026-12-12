@@ -1,0 +1,62 @@
+plugins {
+    id 'java'
+}
+
+def voxeliteGroup = 'io.github.archan0621'
+def voxeliteVersion = providers.gradleProperty('voxeliteVersion').getOrElse('0.1.0')
+def stagedRepository = providers.gradleProperty('voxeliteRepository')
+
+repositories {
+    if (stagedRepository.isPresent()) {
+        exclusiveContent {
+            forRepository {
+                maven {
+                    url = uri(stagedRepository.get())
+                    metadataSources {
+                        mavenPom()
+                        ignoreGradleMetadataRedirection()
+                    }
+                }
+            }
+            filter { includeGroup(voxeliteGroup) }
+        }
+    }
+    mavenCentral {
+        metadataSources {
+            mavenPom()
+            ignoreGradleMetadataRedirection()
+        }
+    }
+}
+
+sourceSets {
+    core {
+        java.srcDir '../headless/src/main/java'
+    }
+    client
+    server
+}
+
+dependencies {
+    coreImplementation "${voxeliteGroup}:voxelite:${voxeliteVersion}"
+    clientImplementation "${voxeliteGroup}:voxelient:${voxeliteVersion}"
+    serverImplementation "${voxeliteGroup}:voxeliver:${voxeliteVersion}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release.set(17)
+}
+
+def verify = tasks.register('verifyPackages')
+[core: 'Main', client: 'ClientSmoke', server: 'ServerSmoke'].each { check, entryPoint ->
+    def checkSources = sourceSets.named(check)
+    def smoke = tasks.register("${check}Smoke", JavaExec) {
+        classpath = checkSources.get().runtimeClasspath
+        mainClass = "example.${entryPoint}"
+    }
+    verify.configure { dependsOn smoke }
+}
+
+tasks.named('serverSmoke', JavaExec) {
+    args temporaryDir.toPath().resolve('world').toString()
+}

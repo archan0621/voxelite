@@ -21,6 +21,16 @@ staged_repo="$PWD/build/maven-staging"
 ./gradlew -p examples/headless run -PvoxeliteRepository="$staged_repo"
 ```
 
-With the local Maven repository configured, add `implementation("kr.co.archan:voxelite:1.0-SNAPSHOT")` to a standalone Gradle consumer. [Release instructions](release-and-discovery.md) cover choosing a version and preparing for public publication.
+The `0.1.0` packages are release candidates available through the local staging steps above. They are pending publication to Maven Central. Add only the modules your project needs.
+
+```kotlin
+dependencies {
+    implementation("io.github.archan0621:voxelite:0.1.0")
+    implementation("io.github.archan0621:voxelient:0.1.0")
+    implementation("io.github.archan0621:voxeliver:0.1.0")
+}
+```
+
+Voxelient and Voxeliver each bring in the matching Voxelite core transitively. The library bytecode and APIs target Java 17. The source and release build commands use JDK 21. See the [release instructions](release-and-discovery.md) for staging all three packages and checking them from an independent Gradle project.
 
 For a graphical game and multiplayer, start with [OpenCraft's four-checkout setup](https://github.com/archan0621/Opencraft#build-from-source).

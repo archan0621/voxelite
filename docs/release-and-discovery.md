@@ -1,31 +1,51 @@
 # Release and discovery guide
 
-## Stage a release
+## Stage the three Maven libraries
 
-1. The four repositories license their project-authored source code under Apache-2.0. Before distributing OpenCraft binaries, review the [game asset terms, source exceptions and dependencies](https://github.com/archan0621/Opencraft/blob/main/THIRD_PARTY_NOTICES.md). Review [Voxelite’s simplex noise attribution](https://github.com/archan0621/voxelite/blob/main/THIRD_PARTY_NOTICES.md#simplex-noise-provenance) when reusing its source.
-2. Match the four Git revisions and run OpenCraft's composite CI. This catches mismatches across the player, terrain and networking APIs.
-3. From the directory containing all four repositories, choose a shared version and a new destination. Run the modules in order.
+The candidate coordinates are `io.github.archan0621:{voxelite,voxelient,voxeliver}:0.1.0`. Stage from the four compatible sibling checkouts with JDK 21 and OpenCraft's Gradle 8.10 Wrapper. OpenCraft is the reference game and is outside the Maven publication.
 
 ```bash
-version=0.1.0
-stage="$PWD/voxelite-release-$version"
-for module in voxelite voxelient voxeliver; do
-    (
-        cd "$module"
-        ./gradlew clean build publishMavenJavaPublicationToStagingRepository \
-            -PvoxeliteVersion="$version" -PpublicationRepository="$stage"
-    ) || exit
-done
+stage="$(mktemp -d)/repository"
 (
-    cd voxelite
-    ./gradlew -p examples/headless run \
-        -PvoxeliteVersion="$version" -PvoxeliteRepository="$stage"
+    cd opencraft
+    ./gradlew build :voxelite:build :voxelient:build :voxeliver:build \
+        :voxelite:publishMavenJavaPublicationToStagingRepository \
+        :voxelient:publishMavenJavaPublicationToStagingRepository \
+        :voxeliver:publishMavenJavaPublicationToStagingRepository \
+        -PpublicationRepository="$stage"
 )
 ```
 
-The file repository contains the POMs, binary JARs, source JARs and Javadoc JARs. Core and client use group `kr.co.archan`. Server uses `kr.co.archan.lab`. Confirm developer metadata and namespace ownership with Maven Central before publishing. If the namespaces need to change, update the module groups, project dependencies and example together. Use the maintainer's signing key and Portal credentials outside the repository to sign and validate the release bundle. [Maven Central publication requirements](https://central.sonatype.org/publish/requirements/) · [Portal bundle upload](https://central.sonatype.org/publish/publish-portal-upload/)
+Run the standalone package checks with JDK 17. The smoke build uses Maven POMs and resolves Voxelite's group only from the staged repository when the property is set. Each check declares one ecosystem dependency. The rendering check compiles mesh data on the CPU and the server check starts a world and exercises the Netty packet codec.
 
-Tag the tested commits and create GitHub releases after confirming the artifacts resolve. Include the four compatible SHAs and note the JDK and Gradle versions. The [headless template](https://github.com/archan0621/voxelite/tree/main/examples/headless) can become an independent GitHub template repository once its dependency resolves from a public package repository.
+```bash
+./voxelite/gradlew -p voxelite/examples/release-smoke clean verifyPackages \
+    -PvoxeliteRepository="$stage"
+```
+
+## Sign and assemble the Portal bundle
+
+Check the local signer with `gpg --list-secret-keys --keyid-format LONG`. Use the release owner's key and make its public key available to the key servers supported by Central. Enter any passphrase in GnuPG's local prompt. Keep key material and Portal credentials outside the repositories.
+
+```bash
+python3 voxelite/scripts/central-bundle.py "$stage" voxelite-0.1.0-central.zip \
+    --key RELEASE_SIGNING_KEY_FINGERPRINT
+```
+
+The ZIP follows Maven's directory layout. It contains the three POMs and binary, sources and Javadoc JARs with verified detached signatures and MD5, SHA-1, SHA-256 and SHA-512 checksums. [Central requirements](https://central.sonatype.org/publish/requirements/) · [GPG and public key distribution](https://central.sonatype.org/publish/requirements/gpg/) · [Portal bundle format](https://central.sonatype.org/publish/publish-portal-upload/)
+
+Resolve the [Voxelite simplex noise provenance review](https://github.com/archan0621/voxelite/blob/main/THIRD_PARTY_NOTICES.md#simplex-noise-provenance) before uploading a release candidate. For a separate OpenCraft binary release, review its [asset terms, source exceptions and dependencies](https://github.com/archan0621/Opencraft/blob/main/THIRD_PARTY_NOTICES.md).
+
+## Verify a published release
+
+After Central lists the three coordinates, use JDK 17 and a fresh Gradle user home. Run the same standalone checks without the staging override. The consumer then resolves dependencies from Maven Central.
+
+```bash
+GRADLE_USER_HOME="$(mktemp -d)" ./voxelite/gradlew \
+    -p voxelite/examples/release-smoke clean verifyPackages --refresh-dependencies
+```
+
+Record the four compatible commit SHAs and the JDK and Gradle versions in the release notes. Publish GitHub release notes after the Central-only checks pass.
 
 ## GitHub About and Topics
 

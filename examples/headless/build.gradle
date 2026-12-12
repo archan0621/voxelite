@@ -7,14 +7,14 @@ repositories {
     if (localPackages.isPresent()) {
         maven {
             url = uri(localPackages.get())
-            content { includeGroup('kr.co.archan') }
+            content { includeGroup('io.github.archan0621') }
         }
     }
     mavenCentral()
 }
 
 dependencies {
-    implementation "kr.co.archan:voxelite:${providers.gradleProperty('voxeliteVersion').getOrElse('1.0-SNAPSHOT')}"
+    implementation "io.github.archan0621:voxelite:${providers.gradleProperty('voxeliteVersion').getOrElse('0.1.0')}"
 }
 
 application {
